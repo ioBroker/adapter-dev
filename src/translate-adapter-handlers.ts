@@ -12,7 +12,6 @@ import {
 	rmdirSync,
 } from "fs-extra";
 import path from "node:path";
-import glob from "tiny-glob";
 import {
 	translateText,
 	resetRateLimitState,
@@ -95,21 +94,18 @@ function createFilePattern(baseFile: string): RegExp {
 	);
 }
 
-async function findAllLanguageFiles(baseFile: string): Promise<string[]> {
+/**
+ * Finds the existing language files that belong to an English base file.
+ * They are located next to the base file (e.g. i18n/de.json or i18n/de/translations.json),
+ * which is not necessarily inside the admin directory (e.g. src-admin/src/i18n/en.json).
+ *
+ * @param baseFile
+ */
+function findAllLanguageFiles(baseFile: string): string[] {
 	const filePattern = createFilePattern(baseFile);
-	const allJsonFiles = await glob(
-		path.join(admin, "**", "*.json").replace(/\\/g, "/"),
-		{ absolute: true },
-	);
-
-	return allJsonFiles.filter(file => {
-		const match = file.match(filePattern);
-		if (!match) {
-			return false;
-		}
-		const lang = match[2] as ioBroker.Languages;
-		return translateLanguages.includes(lang);
-	});
+	return translateLanguages
+		.map(lang => baseFile.replace(filePattern, `$1${lang}$3`))
+		.filter(file => existsSync(file));
 }
 
 /**
@@ -259,9 +255,9 @@ export async function parseOptions(options: {
 
 /***************************** Command Handlers *******************************/
 
-async function deleteExistingTranslationFiles(): Promise<void> {
+function deleteExistingTranslationFiles(): void {
 	for (const i18nBase of i18nBases) {
-		const files = await findAllLanguageFiles(i18nBase);
+		const files = findAllLanguageFiles(i18nBase);
 		const filePattern = createFilePattern(i18nBase);
 
 		for (const file of files) {
@@ -314,7 +310,7 @@ export async function handleTranslateCommand(): Promise<void> {
 
 	if (rebuildMode) {
 		console.log("Rebuild mode: Deleting existing translation files...");
-		await deleteExistingTranslationFiles();
+		deleteExistingTranslationFiles();
 	}
 
 	await translateIoPackage();
@@ -367,7 +363,7 @@ async function removeKeyFromI18nFiles(
 	let removedCount = 0;
 
 	for (const i18nBase of i18nBases) {
-		const files = await findAllLanguageFiles(i18nBase);
+		const files = findAllLanguageFiles(i18nBase);
 
 		if (includeEnglish) {
 			// Add the English base file to the list
@@ -580,7 +576,7 @@ async function translateI18n(baseFile: string): Promise<void> {
 	const baseContent = await readJson(baseFile);
 	const baseIndentation = await getFileIndentation(baseFile);
 	const missingLanguages = new Set<ioBroker.Languages>(translateLanguages);
-	const files = await findAllLanguageFiles(baseFile);
+	const files = findAllLanguageFiles(baseFile);
 	for (const file of files) {
 		const match = file.match(filePattern);
 		if (!match) {
@@ -652,7 +648,7 @@ async function adminWords2languages(
 	const filePattern = createFilePattern(i18nBase);
 	const baseIndentation = await getFileIndentation(i18nBase);
 	const data = parseWordJs(await readFile(words, "utf-8"));
-	const langs = createEmptyLangObject(() => ({}) as Record<string, string>);
+	const langs = createEmptyLangObject<Record<string, string>>(() => ({}));
 	for (const [word, translations] of Object.entries(data)) {
 		for (const [lang, translation] of Object.entries(translations)) {
 			const language = lang as ioBroker.Languages;
@@ -694,7 +690,7 @@ function parseWordJs(
 async function adminLanguages2words(i18nBase: string): Promise<void> {
 	const filePattern = createFilePattern(i18nBase);
 	const newWords: Record<string, Record<ioBroker.Languages, string>> = {};
-	const files = await findAllLanguageFiles(i18nBase);
+	const files = findAllLanguageFiles(i18nBase);
 	for (const file of files) {
 		const match = file.match(filePattern);
 		if (!match) {

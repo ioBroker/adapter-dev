@@ -41,7 +41,7 @@ export class DeeplTranslator implements Translator {
 			const result = await this.translator.translateText(
 				text,
 				"en",
-				deeplTargetLang as deepl.TargetLanguageCode,
+				deeplTargetLang,
 			);
 
 			return result.text;

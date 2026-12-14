@@ -246,7 +246,7 @@ These only have an effect for the `ts/typescript` and `all` commands:
 - `--typescriptTsConfig`: Path to the tsconfig.json file used for building TypeScript, relative to `typescriptRootDir`. Default: `tsconfig.build.json`
 - `--typescriptBundle`: Bundle compiled TypeScript output into one file per entry point. Default: `false`
 - `--typescriptFormat`: [Format](https://esbuild.github.io/api/#format) of the output file(s). CommonJS (`cjs`) or ES modules (`esm`).
-- `--typescriptCompileTarget`: [Compilation target](https://esbuild.github.io/api/#target) for TypeScript. Determines which JS features will be used in the output file. Should be in sync with the minimum Node.js version supported by the adapter/ioBroker. Default: `node20`
+- `--typescriptCompileTarget`: [Compilation target](https://esbuild.github.io/api/#target) for TypeScript. Determines which JS features will be used in the output file. Should be in sync with the minimum Node.js version supported by the adapter/ioBroker. Default: `node22`
 - `--typescriptRaw`: An object of raw [esbuild options](https://esbuild.github.io/api/#simple-options) that are passed to the build process for TypeScript. This has to be specified in a config file (see below). Default: (none)
 
 These only have an effect for the `react` and `all` commands:
@@ -267,7 +267,7 @@ These only have an effect for the `react` and `all` commands:
 By default, the build script looks for a `.buildconfig.json` file where the above options can be saved (without leading `--`), so they don't have to be specified on the command line. Example:
 
 ```json
-{ "typescriptBundle": true, "typescriptCompileTarget": "node16" }
+{ "typescriptBundle": true, "typescriptCompileTarget": "node22" }
 ```
 
 This path can be changed with the `--config` option, short `-c`.
@@ -290,16 +290,18 @@ npm run clean-dir <directory>                         # directory to remove
 
 ## Changelog
 
-### **WORK IN PROGRESS**
-- (hombach/@UncleSamSwiss) change year to 2026
-- (hombach/@UncleSamSwiss) remove node 18 tests
-- (@UncleSamSwiss) raise minimum node to 20 
-
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (GermanBluefox) BREAKING: Node.js 22 or newer is required (Node.js 20 is no longer tested); the default `typescriptCompileTarget` is now `node22`
+- (GermanBluefox) Fix `translate` emptying `en.json` and overwriting existing translations when the i18n files are outside of the admin directory, e.g. `src-admin/src/i18n` (#418)
+- (GermanBluefox) Update esbuild to 0.28 and other dependencies (fixes all `npm audit` findings in the production dependencies)
+- (GermanBluefox) Use TypeScript 6 to build this package
+- (hombach/@UncleSamSwiss) change year to 2026
+- (hombach/@UncleSamSwiss) remove node 18 tests
+- (@UncleSamSwiss) raise minimum node to 20
 - (@copilot) Fix DeepL translation error for Portuguese language by mapping "pt" to "pt-BR" to comply with DeepL API requirements
 
 ### 1.5.0 (2025-09-20)
