@@ -104,6 +104,13 @@ describe("translate-adapter translate", () => {
 			handleTranslateCommand,
 		);
 	});
+	it("keeps the English file and existing translations when the i18n files are outside of the admin directory (src-admin/src/i18n)", () => {
+		return runTranslation(
+			"src-admin-translations",
+			false,
+			handleTranslateCommand,
+		);
+	});
 	it("translates io-package.json correctly", () => {
 		return runTranslation(
 			"translate-io-package",
