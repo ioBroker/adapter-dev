@@ -87,6 +87,11 @@ jobs:
       matrix:
         node-version: [22.x]
 
+    # id-token: npm trusted publishing (OIDC), contents: create the GitHub release
+    permissions:
+      id-token: write
+      contents: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -116,18 +121,18 @@ jobs:
         run: npm run build
 
       - name: Publish package to npm
+        # Uses npm trusted publishing (OIDC), which needs npm 11.5.1 or newer
         run: |
-          npm config set //registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}
-          npm whoami
+          npm install -g npm@latest
           npm publish
 
       - name: Create Github Release
-        uses: actions/create-release@v1
+        uses: softprops/action-gh-release@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ github.ref }}
-          release_name: Release v${{ steps.extract_release.outputs.VERSION }}
+          name: Release v${{ steps.extract_release.outputs.VERSION }}
           draft: false
           # Prerelease versions create prereleases on Github
           prerelease: ${{ contains(steps.extract_release.outputs.VERSION, '-') }}
