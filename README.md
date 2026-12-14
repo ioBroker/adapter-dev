@@ -294,7 +294,7 @@ npm run clean-dir <directory>                         # directory to remove
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.0.0 (2026-12-14)
 - (GermanBluefox) BREAKING: Node.js 22 or newer is required (Node.js 20 is no longer tested); the default `typescriptCompileTarget` is now `node22`
 - (GermanBluefox) Fix `translate` emptying `en.json` and overwriting existing translations when the i18n files are outside of the admin directory, e.g. `src-admin/src/i18n` (#418)
 - (GermanBluefox) Update esbuild to 0.28 and other dependencies (fixes all `npm audit` findings in the production dependencies)
