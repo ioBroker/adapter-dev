@@ -79,7 +79,6 @@
     "deepl-node": "^1.29.0",
     "esbuild": "^0.28.2",
     "fs-extra": "^11.4.1",
-    "rimraf": "^6.1.5",
     "tiny-glob": "^0.2.9",
     "yargs": "^18.2.1"
   }
