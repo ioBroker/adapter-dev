@@ -1,8 +1,7 @@
 import { expect } from "chai";
 import * as dircompare from "dir-compare";
-import { copy, readFileSync, existsSync, writeJson } from "fs-extra";
+import { copy, readFileSync, existsSync, remove, writeJson } from "fs-extra";
 import path from "path";
-import { rimraf } from "rimraf";
 import {
 	handleConvertCommand,
 	handleToJsonCommand,
@@ -22,7 +21,7 @@ async function runTranslation(
 	const baseDir = path.resolve(__dirname, "data", name);
 	const inputDir = path.join(baseDir, "input");
 	const outputDir = path.join(baseDir, "output");
-	await rimraf(outputDir);
+	await remove(outputDir);
 	await copy(inputDir, outputDir);
 
 	const adminDir = path.join(outputDir, "admin");
@@ -150,7 +149,7 @@ describe("translate-adapter translate", () => {
 		const baseDir = path.resolve(__dirname, "data", "rebuild-test");
 		const inputDir = path.join(baseDir, "input");
 		const outputDir = path.join(baseDir, "output");
-		await rimraf(outputDir);
+		await remove(outputDir);
 		await copy(inputDir, outputDir);
 
 		const adminDir = path.join(outputDir, "admin");
@@ -354,7 +353,7 @@ describe("translate-adapter error messages", () => {
 		const baseDir = path.resolve(__dirname, "data", "empty-string-error");
 		const inputDir = path.join(baseDir, "input");
 		const outputDir = path.join(baseDir, "output");
-		await rimraf(outputDir);
+		await remove(outputDir);
 		await copy(inputDir, outputDir);
 
 		const adminDir = path.join(outputDir, "admin");
